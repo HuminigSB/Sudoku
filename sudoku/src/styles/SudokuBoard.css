@@ -1,0 +1,18 @@
+.sudoku-grid {
+    max-width: 500px;
+    margin: 0 auto;
+    border: 2px solid #333;
+}
+
+.col.border-right-bold {
+    border-right: 3px solid #333 !important;
+}
+.border-bottom-bold {
+    border-bottom: 3px solid #333 !important;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

@@ -1,0 +1,10 @@
+.pseudo-code-container {
+  background-color: #1e1e1e; /* Cor padrão VS Code */
+  border-radius: 8px;
+  max-height: 400px;
+  overflow: auto;
+}
+
+.pseudo-code-line:hover {
+  background-color: #2d2d2d;
+}
