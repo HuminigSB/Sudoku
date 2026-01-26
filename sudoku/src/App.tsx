@@ -1,4 +1,3 @@
-import "./App.css";
 import AC3 from "./pages/AC3";
 
 function App() {

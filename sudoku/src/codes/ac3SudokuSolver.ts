@@ -1,4 +1,5 @@
-export type SudokuGrid = number[][];
+import { type SudokuGrid } from "./shared";
+
 type Cell = {
     domain: Set<number>;
 };
@@ -86,15 +87,14 @@ function revise(
     const destinationDomain = domains[destination.row][destination.col].domain;
     if (destinationDomain.size > 1) {
         return false;
-    }
-    let removed = false;
-    for (const originDomainValue of domains[origin.row][origin.col].domain) {
-        if (destinationDomain.has(originDomainValue)) {
-            domains[origin.row][origin.col].domain.delete(originDomainValue);
-            removed = true;
+    } else if (destinationDomain.size == 1) {
+        const singleValue = destinationDomain.values().next().value!;
+        if (domains[origin.row][origin.col].domain.has(singleValue)) {
+            domains[origin.row][origin.col].domain.delete(singleValue);
+            return true;
         }
     }
-    return removed;
+    return false;
 }
 
 function addNeighbors(
@@ -104,7 +104,14 @@ function addNeighbors(
 ) {
     for (const [originConstraint, destination] of constraints) {
         if (origin.row === destination.row && origin.col === destination.col) {
-            queue.push([originConstraint, destination]);
+            const exists = queue.some(
+                (q) =>
+                    q[0].row === originConstraint.row &&
+                    q[0].col === originConstraint.col &&
+                    q[1].row === destination.row &&
+                    q[1].col === destination.col,
+            );
+            if (!exists) queue.push([originConstraint, destination]);
         }
     }
 }
@@ -150,7 +157,7 @@ function solver(
                     mininalDomainCell = { row: i, col: j };
                 }
             }
-            return domainSize ? Array.from(cell.domain)[0] : 0;
+            return domainSize == 1 ? Array.from(cell.domain)[0] : 0;
         }),
     );
     const isComplete = resultGrid.every((row) =>
@@ -179,3 +186,10 @@ export const solveSudokuAC3 = (grid: SudokuGrid): SudokuGrid | null => {
     let domains: AC3Domains = loadGrid(grid);
     return solver(domains, constraints);
 };
+
+export const codeInstrucrions: string = `1- Carregue o Sudoku em uma estrutura de domínios, onde cada célula tem um conjunto de valores possíveis (1-9) ou um valor fixo se já preenchido.
+2- Gere todas as restrições entre as células com base nas regras do Sudoku (linhas, colunas e blocos 3x3).
+3- Aplique o algoritmo AC-3 para reduzir os domínios das células, removendo valores inconsistentes com base nas restrições.
+4- Se o Sudoku não estiver completamente resolvido, selecione a célula com o menor domínio (mais restrita) e tente atribuir cada valor possível, aplicando recursivamente o AC-3.
+4.1- Se uma atribuição levar a uma solução completa, retorne o Sudoku resolvido;
+4.2- caso contrário, retorne ao passo 4 e tente o próximo valor.`;
